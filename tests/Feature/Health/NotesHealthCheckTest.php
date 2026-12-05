@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 use Capell\Core\Data\Diagnostics\DoctorCheckResultData;
 use Capell\Notes\Health\NotesHealthCheck;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Illuminate\Support\Facades\Schema;
+
+// The missing-storage scenario drops note_reminders to exercise the real diagnostics.
+uses(UsesIsolatedMigrationDatabase::class);
 
 require_once dirname(__DIR__, 2) . '/NotesTestCase.php';
 
