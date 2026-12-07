@@ -33,6 +33,7 @@
     "contributes": [
         {
             "type": "admin-page",
+            "label": "Notes",
             "class": "Capell\\Notes\\Manifest\\NotesAdminPageContribution",
             "pageClass": "Capell\\Notes\\Filament\\Pages\\NotesInboxPage",
             "userMenuKey": "capell-notes.inbox"
@@ -79,6 +80,9 @@
             "checkClass": "Capell\\Notes\\Health\\NotesHealthCheck"
         }
     ],
+    "uninstall": {
+        "dataBehaviour": "keeps"
+    },
     "database": {
         "migrations": true,
         "settings": false,

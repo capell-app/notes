@@ -15,7 +15,7 @@
     "require": {
         "php": "^8.4",
         "capell-app/admin": "^1.0.78",
-        "capell-app/core": "^1.0.75"
+        "capell-app/core": "^1.0.87"
     },
     "autoload": {
         "psr-4": {
