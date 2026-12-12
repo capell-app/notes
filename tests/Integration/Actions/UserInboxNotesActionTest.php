@@ -45,7 +45,7 @@ it('lists relevant inbox notes without leaking private notes for other participa
     $notes = BuildUserInboxNotesAction::run($user);
 
     expect($notes->pluck('id')->all())->toContain($assignedNote->getKey(), $mentionedNote->getKey(), $authoredPrivateNote->getKey())
-        ->not->toContain($completedAssignedNote->getKey(), $otherPrivateNote->getKey());
+        ->not->toContain($completedAssignedNote->getKey())->not->toContain($otherPrivateNote->getKey());
 });
 
 it('filters inbox notes by status', function (): void {

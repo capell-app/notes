@@ -9,7 +9,7 @@ The author can edit, resolve or reopen a note. Anyone who can see the note can a
 A colleague who opens their account menu sees Notes with a count of what needs their attention. The Notes page under Website lists what is assigned to them, where they are mentioned, and what is open or resolved.
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/notes).
-- **Licence:** Check the licence terms on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/notes).
+- **Licence:** Published under MIT in `composer.json`.
 - **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.87`.
 - **Install:** `composer require capell-app/notes:@beta`.
 
