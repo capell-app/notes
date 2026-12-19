@@ -79,13 +79,7 @@ final class NotesManager
 
     public function supportsResourcePage(string $pageClass): bool
     {
-        foreach ($this->subjectClasses as $resourcePageClasses) {
-            if (in_array($pageClass, $resourcePageClasses, true)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->subjectClasses, fn ($resourcePageClasses): bool => in_array($pageClass, $resourcePageClasses, true));
     }
 
     /**
@@ -93,24 +87,12 @@ final class NotesManager
      */
     private function isRegistered(Model $model, array $registeredClasses): bool
     {
-        foreach (array_keys($registeredClasses) as $registeredClass) {
-            if ($model instanceof $registeredClass) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(array_keys($registeredClasses), fn (string $registeredClass): bool => $model instanceof $registeredClass);
     }
 
     private function isSubjectRegistered(Model $model): bool
     {
-        foreach (array_keys($this->subjectClasses) as $registeredClass) {
-            if ($model instanceof $registeredClass) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(array_keys($this->subjectClasses), fn (string $registeredClass): bool => $model instanceof $registeredClass);
     }
 
     /**
@@ -122,7 +104,8 @@ final class NotesManager
             return;
         }
 
-        $modelClass::deleting(static function (Model $subject): void {
+        // After the delete: another deleting listener (the Admin last-super-admin guard) may still refuse it.
+        $modelClass::deleted(static function (Model $subject): void {
             PruneNotesForDeletedSubjectAction::run($subject);
         });
 
@@ -138,7 +121,7 @@ final class NotesManager
             return;
         }
 
-        $modelClass::deleting(static function (Model $participant): void {
+        $modelClass::deleted(static function (Model $participant): void {
             PruneNotesForDeletedParticipantAction::run($participant);
         });
 

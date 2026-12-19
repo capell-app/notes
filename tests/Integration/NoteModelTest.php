@@ -14,7 +14,7 @@ use Capell\Tests\Fixtures\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
-require_once dirname(__DIR__) . '/NotesTestCase.php';
+require_once __DIR__ . '/../NotesTestCase.php';
 
 it('casts note enums and immutable dates', function (): void {
     $note = Note::factory()->create([
@@ -93,4 +93,35 @@ it('encrypts note bodies and keeps queued attention notifications opaque', funct
         ->and($note->refresh()->body)->toBe('internal-note-secret')
         ->and(serialize(new NoteAttentionNotification($note, 'mentioned')))
         ->not->toContain('internal-note-secret');
+});
+
+it("keeps a user's notes, assignments and mentions when another listener refuses the delete", function (): void {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+    $written = Note::factory()->create(['author_type' => $user->getMorphClass(), 'author_id' => $user->getKey()]);
+    $about = Note::factory()->create(['subject_type' => $user->getMorphClass(), 'subject_id' => $user->getKey()]);
+    $assignment = NoteAssignment::factory()->create(['note_id' => $about->id, 'assignee_type' => $user->getMorphClass(), 'assignee_id' => $user->getKey()]);
+    $mention = NoteMention::factory()->create(['note_id' => $about->id, 'mentioned_type' => $user->getMorphClass(), 'mentioned_id' => $user->getKey()]);
+
+    // The Admin package's last-super-admin guard is a deleting listener registered after Notes' own.
+    User::deleting(static fn (User $deleting): bool => $deleting->getKey() !== $user->getKey());
+
+    expect($user->delete())->toBeFalse()
+        ->and(User::query()->whereKey($user->getKey())->exists())->toBeTrue()
+        ->and(Note::query()->whereKey([$written->id, $about->id])->count())->toBe(2)
+        ->and(NoteAssignment::query()->whereKey($assignment->id)->exists())->toBeTrue()
+        ->and(NoteMention::query()->whereKey($mention->id)->exists())->toBeTrue();
+
+    expect($other->delete())->toBeTrue();
+});
+
+it("removes a deleted user's notes, assignments and mentions once the delete goes through", function (): void {
+    $user = User::factory()->create();
+    $written = Note::factory()->create(['author_type' => $user->getMorphClass(), 'author_id' => $user->getKey()]);
+    $about = Note::factory()->create(['subject_type' => $user->getMorphClass(), 'subject_id' => $user->getKey()]);
+    $assignment = NoteAssignment::factory()->create(['note_id' => $about->id, 'assignee_type' => $user->getMorphClass(), 'assignee_id' => $user->getKey()]);
+
+    expect($user->delete())->toBeTrue()
+        ->and(Note::query()->whereKey([$written->id, $about->id])->count())->toBe(0)
+        ->and(NoteAssignment::query()->whereKey($assignment->id)->exists())->toBeFalse();
 });

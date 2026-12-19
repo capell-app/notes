@@ -5,7 +5,7 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "28e7f4047a23b100a9c801723194f97f7ceec742",
+                "commit": "0f544b2fb87a9bc03dd44009cf1941175143ca48",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "335f74e8cae1459953a8b79438845bfe335f1e717574d75ce40619bf5de512d8",
                     "Providers/ConsoleServiceProvider.php": "ff4052882cf651e65b490285be0dc2af250729e065d4ee10eef221ba50a26aa5",
@@ -82,10 +82,17 @@
                     ]
                 },
                 "listeners": {
-                    "eloquent.deleting: Capell\\Core\\Models\\Page": [
+                    "eloquent.deleted: Capell\\Core\\Models\\Page": [
                         [
                             "<package>/src/Support/NotesManager.php",
-                            "static Capell\\Notes\\Support\\NotesManager(Illuminate\\Database\\Eloquent\\Model $subject):void source=2e17fa748c16551339e2f29f2e00bcbd",
+                            "static Capell\\Notes\\Support\\NotesManager(Illuminate\\Database\\Eloquent\\Model $subject):void source=b3fc3b14c497bdfe6d961f49f4e8e13e",
+                            []
+                        ]
+                    ],
+                    "eloquent.deleted: Capell\\Tests\\Fixtures\\Models\\User": [
+                        [
+                            "<package>/src/Support/NotesManager.php",
+                            "static Capell\\Notes\\Support\\NotesManager(Illuminate\\Database\\Eloquent\\Model $participant):void source=be9ad278c0f9e8564cffde7ad21e20db",
                             []
                         ]
                     ],
@@ -95,27 +102,22 @@
                             "Capell\\Notes\\Models\\Note(Capell\\Notes\\Models\\Note $note):void source=3c6aa03badad2771337a76302288c057",
                             []
                         ]
-                    ],
-                    "eloquent.deleting: Capell\\Tests\\Fixtures\\Models\\User": [
-                        [
-                            "<package>/src/Support/NotesManager.php",
-                            "static Capell\\Notes\\Support\\NotesManager(Illuminate\\Database\\Eloquent\\Model $participant):void source=dace8d7b6f0cb08ff10f7caf2f818c37",
-                            []
-                        ]
                     ]
                 },
                 "listeners-positions": {
-                    "eloquent.deleting: Capell\\Core\\Models\\Page": [
+                    "eloquent.deleted: Capell\\Core\\Models\\Page": [
                         {
                             "after": null,
                             "before": [
-                                "<vendor>/spatie/laravel-medialibrary/src/InteractsWithMedia.php",
-                                "Capell\\Core\\Models\\Page(Spatie\\MediaLibrary\\HasMedia $model):",
-                                []
+                                "<vendor>/spatie/laravel-activitylog/src/Traits/LogsActivity.php",
+                                "Capell\\Core\\Models\\Page(Illuminate\\Database\\Eloquent\\Model $model):",
+                                {
+                                    "eventName": "deleted"
+                                }
                             ],
                             "entry": [
                                 "<package>/src/Support/NotesManager.php",
-                                "static Capell\\Notes\\Support\\NotesManager(Illuminate\\Database\\Eloquent\\Model $subject):void source=2e17fa748c16551339e2f29f2e00bcbd",
+                                "static Capell\\Notes\\Support\\NotesManager(Illuminate\\Database\\Eloquent\\Model $subject):void source=b3fc3b14c497bdfe6d961f49f4e8e13e",
                                 []
                             ]
                         }
