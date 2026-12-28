@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Notes\Notifications;
 
+use Capell\Admin\Support\AdminPanelEntrypoint;
 use Capell\Notes\Filament\Pages\NotesInboxPage;
 use Capell\Notes\Models\Note;
 use Filament\Actions\Action;
@@ -82,7 +83,7 @@ final class NoteAttentionNotification extends Notification implements ShouldQueu
                 ->actions([
                     Action::make('openNotes')
                         ->label(__('capell-notes::note.actions.open_notes'))
-                        ->url(NotesInboxPage::getUrl(panel: 'admin')),
+                        ->url(NotesInboxPage::getUrl(panel: AdminPanelEntrypoint::panel())),
                 ])
                 ->getDatabaseMessage(),
         ];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Notes\Providers;
 
+use Capell\Admin\Contracts\Extenders\PageSchemaExtender;
 use Capell\Admin\Contracts\Extenders\ResourceHeaderActionExtender;
 use Capell\Admin\Filament\Resources\Pages\Pages\EditPage;
 use Capell\Core\Facades\CapellCore;
@@ -13,6 +14,7 @@ use Capell\Core\Support\TableName;
 use Capell\Notes\Console\DemoCommand;
 use Capell\Notes\Console\SendDueNoteRemindersCommand;
 use Capell\Notes\Filament\Extenders\Page\CreateNoteResourceHeaderActionExtender;
+use Capell\Notes\Filament\Extenders\Page\NotesPageSchemaExtender;
 use Capell\Notes\Models\Note;
 use Capell\Notes\Models\NoteAssignment;
 use Capell\Notes\Models\NoteMention;
@@ -69,6 +71,7 @@ final class NotesServiceProvider extends AbstractPackageServiceProvider
     protected function bootInstalledRuntime(): void
     {
         $this->app->tag([CreateNoteResourceHeaderActionExtender::class], ResourceHeaderActionExtender::TAG);
+        $this->app->tag([NotesPageSchemaExtender::class], PageSchemaExtender::TAG);
         $this->registerModels();
         $this->registerDefaultSubjects();
         $this->registerDefaultParticipants();

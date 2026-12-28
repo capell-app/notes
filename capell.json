@@ -45,6 +45,13 @@
             "tag": "capell-admin:resource-header-actions"
         },
         {
+            "type": "schema-extender",
+            "class": "Capell\\Notes\\Manifest\\NotesSchemaExtendersContribution",
+            "extenderClasses": [
+                "Capell\\Notes\\Filament\\Extenders\\Page\\NotesPageSchemaExtender"
+            ]
+        },
+        {
             "type": "model",
             "class": "Capell\\Notes\\Manifest\\NotesModelsContribution",
             "modelClasses": [

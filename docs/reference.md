@@ -46,8 +46,10 @@ Notes is an **Available** Capell package in the **Capell Engagement & CRM** prod
 ### Filament classes
 
 - `CreateNoteResourceHeaderActionExtender`
+- `NotesPageSchemaExtender`
 - `ReminderDateTimePicker`
 - `NotesInboxPage`
+- `PageNotesRelationManager`
 
 ### Policies
 
@@ -106,6 +108,7 @@ Notes is an **Available** Capell package in the **Capell Engagement & CRM** prod
 - `health-check: Capell\Notes\Manifest\NotesHealthContribution`
 - `model: Capell\Notes\Manifest\NotesModelsContribution`
 - `scheduled-job: Capell\Notes\Manifest\NotesReminderScheduleContribution`
+- `schema-extender: Capell\Notes\Manifest\NotesSchemaExtendersContribution`
 
 ### Health checks
 

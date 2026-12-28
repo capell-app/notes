@@ -2,7 +2,7 @@
 
 <!-- prettier-ignore-start -->
 
-Leave a colleague a note on a page and it stays with that page instead of sitting in a chat thread. Add note is a button in the header of the page edit screen. You write the note, then pick who is responsible and who should be told. Anyone you pick must be able to edit that page, and note text is encrypted in the database.
+Leave a colleague a note on a page and it stays with that page instead of sitting in a chat thread. The page edit screen lists the page's notes below its form, with an Add note button. You write the note, then pick who is responsible and who should be told. Anyone you pick must be able to edit that page, and note text is encrypted in the database.
 
 The author can edit, resolve or reopen a note. Anyone who can see the note can also see its edit history. Whoever a note is assigned to can mark their own part complete, and can resolve or reopen the note until they do. In a standard install, notes work on pages only. Each note is a single message with no replies.
 
@@ -10,7 +10,7 @@ A colleague who opens their account menu sees Notes with a count of what needs t
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/notes).
 - **Licence:** Published under MIT in `composer.json`.
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.87`.
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.100`, `capell-app/core ^1.0.100`.
 - **Install:** `composer require capell-app/notes:@beta`.
 
 ## Quick Start
@@ -30,7 +30,7 @@ Note creation, visibility, assignment, reminders, and notifications are split in
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.87`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.100`, `capell-app/core ^1.0.100`.
 - Run migrations before opening package resources or public routes.
 - Keep the host Laravel scheduler running so package-registered schedules can execute: `capell:notes:send-due-reminders (everyFiveMinutes; package registered)`.
 
@@ -51,7 +51,7 @@ Note creation, visibility, assignment, reminders, and notifications are split in
 
 - Required packages: `capell-app/admin`, `capell-app/core`.
 - Admin navigation: declares `admin-page: NotesAdminPageContribution`; each Filament page or resource controls its own navigation visibility.
-- Admin/editor extensions: `admin-action-extender: NotesAdminActionExtenderContribution`.
+- Admin/editor extensions: `admin-action-extender: NotesAdminActionExtenderContribution`, `schema-extender: NotesSchemaExtendersContribution`.
 - Permissions: `View:Note`, `Resolve:Note`, `Reopen:Note`, `CompleteAssignment:Note`; access also governed by package policies: `NotePolicy`.
 - Public routes: none declared.
 - Database changes: package migrations are declared.

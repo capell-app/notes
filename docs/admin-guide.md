@@ -7,7 +7,7 @@ This guide is for teams who leave private notes inside the admin: editors flaggi
 ### How to add a note to a record
 
 1. Open the record you want to comment on (for example a page) so its edit screen is showing.
-2. Click **Add note** in the header.
+2. On a page, click **Add note** beside **Notes**, below the form. On other records it is in the header.
 3. Type your message in the **Note** field.
 4. Set **Visibility** to choose who can see it: **Private** keeps it to you and the people you involve, while **Record editors** shares it with everyone who can edit that record.
 5. If someone should own the note, pick them under **Assign to**.
@@ -75,10 +75,10 @@ Owners must follow the [reminder deployment and rollback runbook](deployment.md)
 
 ### Who does what
 
-| Role       | First useful screen                                                     |
-| ---------- | ----------------------------------------------------------------------- |
-| Editor     | A record's edit screen: click **Add note** to flag something            |
-| Note owner | **Notes** inbox: pick up assigned notes and mentions, then resolve them |
+| Role       | First useful screen                                                                                 |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| Editor     | A record's edit screen: click **Add note** to flag something. A page lists its notes below the form |
+| Note owner | **Notes** inbox: pick up assigned notes and mentions, then resolve them                             |
 
 ## Troubleshooting
 

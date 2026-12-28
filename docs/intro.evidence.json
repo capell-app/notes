@@ -4,8 +4,10 @@
         "evidence": ["src/Models/Note.php", "src/Actions/CreateNoteAction.php"]
     },
     {
-        "claim": "Add note is a button in the header of the page edit screen.",
+        "claim": "The page edit screen lists the page's notes below its form, with an Add note button.",
         "evidence": [
+            "src/Filament/RelationManagers/PageNotesRelationManager.php",
+            "src/Filament/Extenders/Page/NotesPageSchemaExtender.php",
             "src/Filament/Extenders/Page/CreateNoteResourceHeaderActionExtender.php",
             "resources/lang/en/note.php",
             "src/Providers/NotesServiceProvider.php"

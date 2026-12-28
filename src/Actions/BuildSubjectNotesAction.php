@@ -23,6 +23,32 @@ final class BuildSubjectNotesAction
     use AsObject;
 
     /**
+     * Leaves out the private notes this person has no part in. Whether they may see the subject is asked before.
+     *
+     * @param  Builder<Note>  $query
+     * @return Builder<Note>
+     */
+    public static function readableBy(Builder $query, Model $user): Builder
+    {
+        return $query->where(function (Builder $query) use ($user): void {
+            $query
+                ->where('visibility', '!=', NoteVisibility::Private->value)
+                ->orWhereMorphedTo('author', $user)
+                ->orWhereHas('assignments', function (Builder $assignmentQuery) use ($user): void {
+                    $assignmentQuery
+                        ->where('assignee_type', $user->getMorphClass())
+                        ->where('assignee_id', $user->getKey())
+                        ->whereNull('completed_at');
+                })
+                ->orWhereHas('mentions', function (Builder $mentionQuery) use ($user): void {
+                    $mentionQuery
+                        ->where('mentioned_type', $user->getMorphClass())
+                        ->where('mentioned_id', $user->getKey());
+                });
+        });
+    }
+
+    /**
      * @return Collection<int, Note>
      */
     public function handle(Model $subject, Model $user, ?NoteStatus $status = null, int $limit = 25): Collection
@@ -42,22 +68,7 @@ final class BuildSubjectNotesAction
             ])
             ->whereMorphedTo('subject', $subject)
             ->when($status instanceof NoteStatus, fn (Builder $query): Builder => $query->where('status', $status))
-            ->where(function (Builder $query) use ($user): void {
-                $query
-                    ->where('visibility', '!=', NoteVisibility::Private->value)
-                    ->orWhereMorphedTo('author', $user)
-                    ->orWhereHas('assignments', function (Builder $assignmentQuery) use ($user): void {
-                        $assignmentQuery
-                            ->where('assignee_type', $user->getMorphClass())
-                            ->where('assignee_id', $user->getKey())
-                            ->whereNull('completed_at');
-                    })
-                    ->orWhereHas('mentions', function (Builder $mentionQuery) use ($user): void {
-                        $mentionQuery
-                            ->where('mentioned_type', $user->getMorphClass())
-                            ->where('mentioned_id', $user->getKey());
-                    });
-            })
+            ->tap(fn (Builder $query): Builder => self::readableBy($query, $user))
             ->latest('updated_at')
             ->latest('id')
             ->limit(max(1, $limit))

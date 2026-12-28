@@ -60,7 +60,7 @@
             "click": "[wire\\:click*=\"createNote\"]",
             "waitFor": ".fi-modal-window textarea",
             "required": true,
-            "notes": "Opens the real Create note Filament header action on a page edit record.",
+            "notes": "Opens the real Add note form from the page's list of notes, below its edit form.",
             "useCase": "An administrator leaves contextual record-level notes from the Capell page edit surface.",
             "screenshotPath": "packages/notes/docs/screenshots/notes-record-add-note-modal.png"
         },

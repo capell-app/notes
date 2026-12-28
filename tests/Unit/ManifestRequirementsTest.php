@@ -15,6 +15,7 @@ use Capell\Notes\Manifest\NotesConsoleCommandsContribution;
 use Capell\Notes\Manifest\NotesHealthContribution;
 use Capell\Notes\Manifest\NotesModelsContribution;
 use Capell\Notes\Manifest\NotesReminderScheduleContribution;
+use Capell\Notes\Manifest\NotesSchemaExtendersContribution;
 use Capell\Notes\Models\Note;
 use Capell\Notes\Models\NoteAssignment;
 use Capell\Notes\Models\NoteMention;
@@ -45,6 +46,7 @@ it('declares implemented notes package contributions', function (): void {
             NotesReminderScheduleContribution::class,
             NotesConsoleCommandsContribution::class,
             NotesHealthContribution::class,
+            NotesSchemaExtendersContribution::class,
         );
 
     $adminPage = $contributions->firstWhere('class', NotesAdminPageContribution::class);

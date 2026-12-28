@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\Notes\Filament\Extenders\Page;
 
 use Capell\Admin\Contracts\Extenders\ResourceHeaderActionExtender;
+use Capell\Admin\Filament\Resources\Pages\Pages\EditPage;
 use Capell\Notes\Actions\CreateNoteAction;
 use Capell\Notes\Actions\ResolveNoteParticipantsAction;
 use Capell\Notes\Data\CreateNoteData;
@@ -30,7 +31,8 @@ final class CreateNoteResourceHeaderActionExtender implements ResourceHeaderActi
     #[Override]
     public function supports(string $pageClass): bool
     {
-        return resolve(NotesManager::class)->supportsResourcePage($pageClass);
+        // The page form has Add note beside the page's notes: see PageNotesRelationManager.
+        return $pageClass !== EditPage::class && resolve(NotesManager::class)->supportsResourcePage($pageClass);
     }
 
     /** @return array<int, Action> */
