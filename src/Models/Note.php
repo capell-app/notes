@@ -22,6 +22,7 @@ use Override;
  * @property int|null $subject_id
  * @property string|null $author_type
  * @property int|null $author_id
+ * @property string|null $author_name
  * @property string $body
  * @property NoteStatus $status
  * @property NoteVisibility $visibility
@@ -66,6 +67,14 @@ class Note extends Model
     public function author(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /** The name of whoever wrote the note, also after their account is gone. */
+    public function authorName(): ?string
+    {
+        $name = $this->author?->getAttribute('name') ?? $this->author_name;
+
+        return is_string($name) && $name !== '' ? $name : null;
     }
 
     /**

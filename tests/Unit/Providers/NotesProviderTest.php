@@ -56,14 +56,3 @@ it('registers the notes admin page and user menu item', function (): void {
     expect(CapellAdmin::getAdminSurfaceRegistry()->pages())->toContain(NotesInboxPage::class)
         ->and(CapellAdmin::getUserMenuItemDefinitions())->toHaveKey('capell-notes.inbox');
 });
-
-it('keeps admin provider boot guarded when notes is not installed', function (): void {
-    CapellCore::forcePackageInstalled(NotesServiceProvider::$packageName, false);
-
-    $provider = new AdminServiceProvider(app());
-    $provider->boot();
-
-    expect(CapellCore::isPackageInstalled(NotesServiceProvider::$packageName))->toBeFalse();
-
-    CapellCore::forcePackageInstalled(NotesServiceProvider::$packageName);
-});

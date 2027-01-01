@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\Notes\Actions;
 
+use Capell\Notes\Enums\NoteVisibility;
 use Capell\Notes\Models\Note;
 use Capell\Notes\Models\NoteAssignment;
 use Capell\Notes\Models\NoteMention;
@@ -13,6 +14,9 @@ use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
+ * Takes somebody who left out of the notes. What they wrote for others stays; a private note that only they
+ * could read goes with them.
+ *
  * @method static void run(Model $participant)
  */
 final class PruneNotesForDeletedParticipantAction
@@ -23,14 +27,6 @@ final class PruneNotesForDeletedParticipantAction
     public function handle(Model $participant): void
     {
         DB::transaction(function () use ($participant): void {
-            Note::query()
-                ->where('author_type', $participant->getMorphClass())
-                ->where('author_id', $participant->getKey())
-                ->get()
-                ->each(static function (Note $note): void {
-                    $note->delete();
-                });
-
             NoteAssignment::query()
                 ->where('assignee_type', $participant->getMorphClass())
                 ->where('assignee_id', $participant->getKey())
@@ -56,6 +52,17 @@ final class PruneNotesForDeletedParticipantAction
                     'mentioned_by_type' => null,
                     'mentioned_by_id' => null,
                 ]);
+
+            // Last, once the person's own assignments and mentions are gone: whoever is left can still read the note.
+            Note::query()
+                ->whereMorphedTo('author', $participant)
+                ->where('visibility', NoteVisibility::Private)
+                ->whereDoesntHave('assignments')
+                ->whereDoesntHave('mentions')
+                ->get()
+                ->each(static function (Note $note): void {
+                    $note->delete();
+                });
         });
     }
 }

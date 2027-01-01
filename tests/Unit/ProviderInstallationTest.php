@@ -15,7 +15,8 @@ it('activates installed runtime once after metadata has already booted', functio
     PackageInstallationTestCase::assertInProcessInstallation('notes', function (Application $app, Closure $refresh): void {
         $finder = $app->make(Factory::class)->getFinder();
         throw_unless($finder instanceof FileViewFinder, RuntimeException::class);
-        expect(CapellCore::getModels())->not->toHaveKey('Note');
+        expect(CapellCore::getModels())->not->toHaveKey('Note')
+            ->and(CapellAdmin::getUserMenuItemDefinitions())->not->toHaveKey('capell-notes.inbox');
         $refresh();
         expect(CapellCore::getModels())->toHaveKey('Note')
             ->and(CapellCore::getProtectedTables())->toContain('notes')

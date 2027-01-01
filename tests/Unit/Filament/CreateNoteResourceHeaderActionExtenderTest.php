@@ -198,8 +198,7 @@ it('searches and restores only permitted assignees through the real form selecto
     }
 });
 
-it('offers reminder fields only while new reminders are allowed and saves the note without them otherwise', function (bool $enabled): void {
-    config(['capell-notes.reminders.timezone_schedules_enabled' => $enabled]);
+it('offers a reminder on a new installation and saves it with the note', function (): void {
     Gate::before(static fn (): bool => true);
     $author = User::factory()->create();
     test()->actingAs($author);
@@ -218,15 +217,13 @@ it('offers reminder fields only while new reminders are allowed and saves the no
         ->map(fn (Field $component): string => $component->getName())
         ->all();
 
-    expect(in_array('reminder_due_at', $visible, true))->toBe($enabled)
-        ->and(in_array('reminder_timezone', $visible, true))->toBe($enabled);
+    expect($visible)->toContain('reminder_due_at', 'reminder_recurrence', 'reminder_timezone');
 
-    // A submission that still carries reminder values must not roll the note back while reminders are off.
     $action->evaluate($action->getActionFunction(), ['record' => $author, 'data' => [
         'body' => 'Follow up', 'visibility' => NoteVisibility::Private->value,
         'assignee_ids' => [$author->id], 'reminder_due_at' => '2026-07-01 09:00:00', 'reminder_timezone' => 'UTC',
     ]]);
 
     expect(Note::query()->count())->toBe(1)
-        ->and(Note::query()->firstOrFail()->reminder !== null)->toBe($enabled);
-})->with([[true], [false]]);
+        ->and(Note::query()->firstOrFail()->reminder?->timezone)->toBe('UTC');
+});

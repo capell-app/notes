@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Models\Language;
 use Capell\Notes\Actions\CreateNoteAction;
 use Capell\Notes\Actions\SendDueNoteReminderNotificationsAction;
 use Capell\Notes\Data\CreateNoteData;
@@ -58,6 +59,22 @@ it('delivers no real notification side effects for rejected creation and deliver
 
     expect($emitted)->toHaveCount(2)
         ->and($recipient->notifications()->count())->toBe(2);
+});
+
+it('tells a colleague in the admin language they chose', function (): void {
+    config(['queue.default' => 'sync', 'queue.connections.sync.after_commit' => false]);
+    $language = Language::factory()->forCountry('Deutsch', 'de_DE', 'de', 'de')->createOne(['status' => true]);
+    $colleague = User::factory()->createOne();
+    $colleague->forceFill(['preferred_admin_language_id' => $language->getKey()])->save();
+
+    $colleague->notify(new NoteAttentionNotification(Note::factory()->createOne(), 'assigned'));
+
+    $stored = $colleague->notifications()->sole();
+    $payload = $stored->getAttribute('data');
+    throw_unless(is_array($payload), LogicException::class);
+
+    expect($payload['title'])->toBe(__('capell-notes::note.notification_mail.assigned.subject', [], 'de'))
+        ->not->toBe(__('capell-notes::note.notification_mail.assigned.subject', [], 'en'));
 });
 
 it('persists attention notifications consumable and renderable by the real Filament inbox', function (string $type): void {

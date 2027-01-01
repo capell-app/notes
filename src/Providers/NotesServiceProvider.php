@@ -50,6 +50,7 @@ final class NotesServiceProvider extends AbstractPackageServiceProvider
                 '2026_07_10_000002_encrypt_note_bodies',
                 '2026_10_22_000001_add_note_reminder_schedule_state',
                 '2026_11_20_000001_create_note_revisions_table',
+                '2026_12_30_000001_add_author_name_to_notes_table',
             ]);
     }
 

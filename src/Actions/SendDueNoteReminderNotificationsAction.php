@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\Notes\Actions;
 
 use Capell\Notes\Enums\NoteReminderRecurrence;
+use Capell\Notes\Enums\NoteStatus;
 use Capell\Notes\Models\NoteReminder;
 use Capell\Notes\Notifications\NoteAttentionNotification;
 use Carbon\CarbonImmutable;
@@ -30,6 +31,8 @@ final class SendDueNoteReminderNotificationsAction
             ->with(['note.assignments.assignee'])
             ->whereNull('completed_at')
             ->whereNull('cancelled_at')
+            // Nobody is reminded of a resolved note. Its reminder waits, and goes on if the note is reopened.
+            ->whereHas('note', fn (Builder $noteQuery): Builder => $noteQuery->where('status', NoteStatus::Open->value))
             ->dueBefore($now, inclusive: true)
             ->where(function (Builder $query): void {
                 $query

@@ -29,10 +29,6 @@ final class UpsertNoteReminderAction
             return null;
         }
 
-        if (config('capell-notes.reminders.timezone_schedules_enabled', false) !== true) {
-            throw ValidationException::withMessages(['reminder_due_at' => __('capell-notes::note.validation.reminders_unavailable')]);
-        }
-
         Validator::make(['reminder_timezone' => $data->timezone], ['reminder_timezone' => ['required', 'timezone:all']])->validate();
         if (ResolveNoteReminderRecipientsAction::run($note) === []) {
             throw ValidationException::withMessages(['assignee_ids' => __('capell-notes::note.validation.reminder_recipient_required')]);

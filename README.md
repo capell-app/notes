@@ -46,6 +46,7 @@ Note creation, visibility, assignment, reminders, and notifications are split in
 - Empty notes inbox state (admin).
 - Notes inbox with assigned, mentioned, and lifecycle controls (admin).
 - Notes inbox page with admin sidebar menu open (admin).
+- Close-up of the add note window (admin).
 
 ## Install Impact
 

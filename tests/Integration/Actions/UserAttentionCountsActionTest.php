@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 use Capell\Notes\Actions\AssignNoteUsersAction;
 use Capell\Notes\Actions\BuildUserAttentionCountsAction;
+use Capell\Notes\Actions\BuildUserInboxNotesAction;
 use Capell\Notes\Actions\CompleteNoteAssignmentAction;
 use Capell\Notes\Actions\MentionNoteUsersAction;
+use Capell\Notes\Actions\ReopenNoteAction;
+use Capell\Notes\Actions\ResolveNoteAction;
 use Capell\Notes\Models\Note;
 use Capell\Notes\Models\NoteReminder;
 use Capell\Tests\Fixtures\Models\User;
@@ -39,7 +42,7 @@ it('counts assigned notes, mentions, and active reminders for the user', functio
 
     NoteReminder::factory()->create([
         'note_id' => $dueTodayNote->getKey(),
-        'due_at' => now()->startOfDay()->addHour(),
+        'due_at' => today()->addHour(),
         'next_due_at' => null,
     ]);
 
@@ -62,6 +65,33 @@ it('counts assigned notes, mentions, and active reminders for the user', functio
         ->and($counts->dueToday)->toBe(1)
         ->and($counts->overdue)->toBe(1)
         ->and($counts->total())->toBe(6);
+});
+
+it('stops asking for attention once the note is resolved, and asks again when it is reopened', function (): void {
+    Gate::before(static fn (): bool => true);
+
+    $author = User::factory()->create();
+    $colleague = User::factory()->create();
+    $note = Note::factory()->create(['author_type' => $author->getMorphClass(), 'author_id' => $author->getKey()]);
+    AssignNoteUsersAction::run($note, [$colleague], assignedBy: $author);
+    NoteReminder::factory()->create([
+        'note_id' => $note->getKey(),
+        'due_at' => now()->subDay(),
+        'next_due_at' => null,
+    ]);
+
+    ResolveNoteAction::run($note, $author);
+
+    expect(BuildUserAttentionCountsAction::run($colleague)->total())->toBe(0)
+        ->and(BuildUserInboxNotesAction::run($colleague, attention: 'assigned'))->toBeEmpty()
+        ->and(BuildUserInboxNotesAction::run($colleague, attention: 'overdue'))->toBeEmpty()
+        ->and(BuildUserInboxNotesAction::run($colleague)->modelKeys())->toBe([$note->getKey()]);
+
+    ReopenNoteAction::run($note, $author);
+    $counts = BuildUserAttentionCountsAction::run($colleague);
+
+    expect($counts->assigned)->toBe(1)
+        ->and($counts->overdue)->toBe(1);
 });
 
 it('does not count attention records after subject access is revoked', function (): void {

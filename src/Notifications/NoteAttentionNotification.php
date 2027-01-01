@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Capell\Notes\Notifications;
 
 use Capell\Admin\Support\AdminPanelEntrypoint;
+use Capell\Admin\Support\Users\AccountEmail;
 use Capell\Notes\Filament\Pages\NotesInboxPage;
 use Capell\Notes\Models\Note;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Schema;
@@ -54,9 +56,11 @@ final class NoteAttentionNotification extends Notification implements ShouldQueu
 
     public function toMail(object $notifiable): MailMessage
     {
+        $locale = $this->languageOf($notifiable);
+
         return (new MailMessage)
-            ->subject((string) __('capell-notes::note.notification_mail.' . $this->type . '.subject'))
-            ->line((string) __('capell-notes::note.notification_mail.' . $this->type . '.line'));
+            ->subject((string) __('capell-notes::note.notification_mail.' . $this->type . '.subject', [], $locale))
+            ->line((string) __('capell-notes::note.notification_mail.' . $this->type . '.line', [], $locale));
     }
 
     /**
@@ -75,17 +79,25 @@ final class NoteAttentionNotification extends Notification implements ShouldQueu
      */
     public function toDatabase(object $notifiable): array
     {
+        $locale = $this->languageOf($notifiable);
+
         return [
             ...$this->toArray($notifiable),
             ...FilamentNotification::make()
-                ->title((string) __('capell-notes::note.notification_mail.' . $this->type . '.subject'))
-                ->body((string) __('capell-notes::note.notification_mail.' . $this->type . '.line'))
+                ->title((string) __('capell-notes::note.notification_mail.' . $this->type . '.subject', [], $locale))
+                ->body((string) __('capell-notes::note.notification_mail.' . $this->type . '.line', [], $locale))
                 ->actions([
                     Action::make('openNotes')
-                        ->label(__('capell-notes::note.actions.open_notes'))
+                        ->label(__('capell-notes::note.actions.open_notes', [], $locale))
                         ->url(NotesInboxPage::getUrl(panel: AdminPanelEntrypoint::panel())),
                 ])
                 ->getDatabaseMessage(),
         ];
+    }
+
+    /** The admin language of the person who reads it. The queue worker runs in the installation's. */
+    private function languageOf(object $notifiable): ?string
+    {
+        return $notifiable instanceof Model ? AccountEmail::locale($notifiable) : null;
     }
 }

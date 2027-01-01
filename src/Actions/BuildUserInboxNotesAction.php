@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Capell\Notes\Actions;
 
+use Capell\Core\Models\Page;
 use Capell\Notes\Enums\NoteStatus;
 use Capell\Notes\Models\Note;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
@@ -34,7 +37,7 @@ final class BuildUserInboxNotesAction
                 'assignments.assignee',
                 'author',
                 'mentions.mentioned',
-                'subject',
+                'subject' => $this->withPageKind(...),
                 'reminder',
             ])
             ->withCount('revisions')
@@ -54,9 +57,12 @@ final class BuildUserInboxNotesAction
                             ->where('mentioned_id', $user->getKey());
                     });
             })
+            // As the counts do: what is resolved waits for nobody, but choosing "Resolved" still shows it.
+            ->when($attention === 'assigned' && ! $status instanceof NoteStatus, fn (Builder $query): Builder => $query->where('status', NoteStatus::Open->value))
             ->when($attention === 'assigned', fn (Builder $query): Builder => $query->whereHas('assignments', fn (Builder $assignmentQuery): Builder => $assignmentQuery->whereMorphedTo('assignee', $user)->whereNull('completed_at')))
             ->when($attention === 'mentions', fn (Builder $query): Builder => $query->whereHas('mentions', fn (Builder $mentionQuery): Builder => $mentionQuery->whereMorphedTo('mentioned', $user)->whereNull('read_at')))
             ->when(in_array($attention, ['dueToday', 'overdue'], true), fn (Builder $query): Builder => $query
+                ->where('status', NoteStatus::Open->value)
                 ->whereHas('assignments', fn (Builder $assignmentQuery): Builder => $assignmentQuery->whereMorphedTo('assignee', $user)->whereNull('completed_at'))
                 ->whereHas('reminder', function (Builder $reminderQuery) use ($attention): void {
                     $reminderQuery->whereNull('completed_at')->whereNull('cancelled_at')
@@ -77,5 +83,17 @@ final class BuildUserInboxNotesAction
             ->take(max(1, $limit));
 
         return new Collection($query->all());
+    }
+
+    /**
+     * A page's kind decides which screen edits it, and the inbox links every note to that screen.
+     *
+     * @param  Relation<*, *, *>  $subject
+     */
+    private function withPageKind(Relation $subject): void
+    {
+        if ($subject instanceof MorphTo) {
+            $subject->morphWith([Page::class => ['blueprint']]);
+        }
     }
 }

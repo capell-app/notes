@@ -46,7 +46,7 @@ return [
         'author' => 'Autor',
         'mentioned' => 'Erwähnt',
         'record_fallback' => ':record #:id',
-        'subject' => 'Betreff',
+        'subject' => 'Zu',
         'unknown_subject' => 'Unbekannter Betreff',
         'updated' => 'Geändert',
         'unknown_user' => 'Unbekannter Benutzer',
@@ -99,7 +99,6 @@ return [
         'body_max' => 'Die Notiz darf höchstens :max Zeichen lang sein.',
         'body_required' => 'Geben Sie vor dem Speichern eine Notiz ein.',
         'reminder_recipient_required' => 'Weisen Sie mindestens einen Editor mit Zugriff auf den Datensatz zu, der die Erinnerung erhält. Sie können sich selbst zuweisen.',
-        'reminders_unavailable' => 'Neue oder ersetzte Erinnerungen sind vorübergehend nicht verfügbar. Wenden Sie sich an Ihre Administratorin oder Ihren Administrator.',
     ],
     'visibility' => [
         'private' => 'Privat',

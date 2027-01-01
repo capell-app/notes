@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\Notes\Actions;
 
 use Capell\Notes\Data\UserAttentionCountData;
+use Capell\Notes\Enums\NoteStatus;
 use Capell\Notes\Models\NoteAssignment;
 use Capell\Notes\Models\NoteMention;
 use Capell\Notes\Models\NoteReminder;
@@ -33,6 +34,8 @@ final class BuildUserAttentionCountsAction
                 ->where('assignee_type', $user->getMorphClass())
                 ->where('assignee_id', $user->getKey())
                 ->whereNull('completed_at')
+                // A resolved note asks nothing more of anybody, whoever resolved it.
+                ->whereHas('note', fn (Builder $noteQuery): Builder => $noteQuery->where('status', NoteStatus::Open->value))
                 ->lazy(100)
                 ->filter(fn (NoteAssignment $assignment): bool => $assignment->note !== null
                     && CanViewNoteAction::run($assignment->note, $user))
@@ -60,6 +63,7 @@ final class BuildUserAttentionCountsAction
             ->whereNull('completed_at')
             ->whereNull('cancelled_at')
             ->where(fn (Builder $pending): Builder => $pending->whereNull('last_notified_at')->orWhereColumn('last_notified_at', '<', 'next_due_at'))
+            ->whereHas('note', fn (Builder $noteQuery): Builder => $noteQuery->where('status', NoteStatus::Open->value))
             ->whereHas('note.assignments', function (Builder $query) use ($user): void {
                 $query
                     ->where('assignee_type', $user->getMorphClass())

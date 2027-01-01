@@ -118,7 +118,16 @@
                             <span
                                 class="text-xs text-gray-500 dark:text-gray-400"
                             >
-                                {{ __('capell-notes::note.labels.subject') }}: {{ $this->subjectLabel($note->subject) }}
+                                {{ __('capell-notes::note.labels.subject') }}:
+                                @if (($subjectUrl = $this->subjectUrl($note->subject)) !== null)
+                                    <a
+                                        href="{{ $subjectUrl }}"
+                                        class="font-medium text-primary-600 underline-offset-2 hover:underline focus-visible:underline dark:text-primary-400"
+                                        >{{ $this->subjectLabel($note->subject) }}</a
+                                    >
+                                @else
+                                    {{ $this->subjectLabel($note->subject) }}
+                                @endif
                             </span>
                         </div>
 
@@ -174,7 +183,7 @@
                             class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400"
                         >
                             <span>
-                                {{ __('capell-notes::note.labels.author') }}: {{ $this->userLabel($note->author) }}
+                                {{ __('capell-notes::note.labels.author') }}: {{ $this->authorLabel($note) }}
                             </span>
 
                             @if ($note->assignments->isNotEmpty())

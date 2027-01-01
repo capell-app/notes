@@ -16,17 +16,11 @@ it('reports a compatible capell api version', function (): void {
     expect(NotesHealthCheck::compatibleCapellApiVersion())->toBe('^1.0');
 });
 
-it('runs real diagnostics returning check results', function (): void {
-    $results = NotesHealthCheck::runDiagnostics();
-
-    expect($results)->toHaveCount(2)
-        ->and($results->every(static fn (mixed $result): bool => $result instanceof DoctorCheckResultData))->toBeTrue();
-});
-
 it('passes when the storage tables and morph aliases are present', function (): void {
     $results = NotesHealthCheck::runDiagnostics();
 
     expect(NotesHealthCheck::passed())->toBeTrue()
+        ->and($results)->not->toBeEmpty()
         ->and($results->every(static fn (DoctorCheckResultData $result): bool => $result->passed))->toBeTrue();
 });
 

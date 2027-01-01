@@ -66,7 +66,7 @@ final class PageNotesRelationManager extends RelationManager
                     ->wrap(),
                 TextColumn::make('author')
                     ->label(__('capell-notes::note.labels.author'))
-                    ->state(static fn (Note $record): string => self::nameOf($record->author)),
+                    ->state(static fn (Note $record): string => $record->authorName() ?? (string) __('capell-notes::note.labels.unknown_user')),
                 TextColumn::make('status')
                     ->label(__('capell-notes::note.filters.status'))
                     ->badge()
@@ -83,12 +83,5 @@ final class PageNotesRelationManager extends RelationManager
             ->emptyStateHeading(__('capell-notes::note.no_page_notes'))
             ->emptyStateIcon('heroicon-o-chat-bubble-left-ellipsis')
             ->paginated([10, 25]);
-    }
-
-    private static function nameOf(?Model $person): string
-    {
-        $name = $person?->getAttribute('name');
-
-        return is_string($name) && $name !== '' ? $name : (string) __('capell-notes::note.labels.unknown_user');
     }
 }

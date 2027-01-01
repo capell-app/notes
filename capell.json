@@ -205,7 +205,7 @@
             },
             {
                 "question": "Can a note remind someone later?",
-                "answer": "Only after your developer turns reminders on, and until then a note saved with a reminder date is refused. Once on, a reminder can repeat and reaches the people assigned as an admin notification, as long as background jobs and the scheduler are running."
+                "answer": "Yes. A reminder can repeat and reaches the people assigned as an admin notification, as long as background jobs and the scheduler are running."
             }
         ],
         "screenshots": [

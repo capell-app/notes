@@ -99,7 +99,6 @@ return [
         'body_max' => 'Keep the note to :max characters or fewer.',
         'body_required' => 'Enter a note before saving.',
         'reminder_recipient_required' => 'Assign at least one editor with record access to receive the reminder. You can assign yourself.',
-        'reminders_unavailable' => 'New or replacement reminders are temporarily unavailable. Contact your administrator.',
     ],
     'visibility' => [
         'private' => 'Private',

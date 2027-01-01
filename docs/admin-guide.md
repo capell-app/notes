@@ -58,7 +58,7 @@ This guide is for teams who leave private notes inside the admin: editors flaggi
 
 ## Rolling out Notes (for owners)
 
-Owners must follow the [reminder deployment and rollback runbook](deployment.md) before enabling new or replacement reminders. If these are temporarily unavailable, contact the administrator responsible for the rollout.
+Reminders need no switch. An installation that ran an earlier version on several servers follows the [upgrade and rollback runbook](deployment.md).
 
 ### Turn on first
 

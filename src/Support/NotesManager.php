@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Capell\Notes\Support;
 
+use Capell\Core\Models\Page;
+use Capell\Core\Models\Site;
+use Capell\Notes\Actions\KeepAuthorNameOnNotesAction;
 use Capell\Notes\Actions\PruneNotesForDeletedParticipantAction;
 use Capell\Notes\Actions\PruneNotesForDeletedSubjectAction;
+use Capell\Notes\Models\Note;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
+use WeakMap;
 
 final class NotesManager
 {
@@ -106,10 +111,53 @@ final class NotesManager
 
         // After the delete: another deleting listener (the Admin last-super-admin guard) may still refuse it.
         $modelClass::deleted(static function (Model $subject): void {
+            // A record in the bin can come back, and its notes come back with it. Nobody can read them meanwhile.
+            if (method_exists($subject, 'isForceDeleting') && ! $subject->isForceDeleting()) {
+                return;
+            }
+
             PruneNotesForDeletedSubjectAction::run($subject);
         });
 
+        if (is_a($modelClass, Page::class, true)) {
+            $this->observeSiteDeletion($modelClass);
+        }
+
         $this->observedSubjectClasses[$modelClass] = true;
+    }
+
+    /**
+     * The database takes the pages that exist only in a workspace away with their site, without a word to anyone, so
+     * their notes are looked up while those pages are still there.
+     *
+     * @param  class-string<Page>  $modelClass
+     */
+    private function observeSiteDeletion(string $modelClass): void
+    {
+        /** @var WeakMap<Site, array<array-key, mixed>> $notes */
+        $notes = new WeakMap;
+
+        Site::deleting(static function (Site $site) use ($modelClass, $notes): void {
+            if ($site->isForceDeleting()) {
+                // EXPLAIN: the pages through their index on site_id, then each one's notes through the index on subject_type and subject_id.
+                $notes[$site] = Note::query()
+                    ->where('subject_type', (new $modelClass)->getMorphClass())
+                    ->whereIn('subject_id', $modelClass::query()->withoutGlobalScopes()->where('site_id', $site->getKey())->select('id'))
+                    ->pluck('id')
+                    ->all();
+            }
+        });
+
+        // Once the site is gone: until then its deletion may still be refused.
+        Site::deleted(static function (Site $site) use ($notes): void {
+            foreach (array_chunk($notes[$site] ?? [], 500) as $ids) {
+                Note::query()->whereKey($ids)->get()->each(static function (Note $note): void {
+                    $note->delete();
+                });
+            }
+
+            unset($notes[$site]);
+        });
     }
 
     /**
@@ -122,6 +170,13 @@ final class NotesManager
         }
 
         $modelClass::deleted(static function (Model $participant): void {
+            KeepAuthorNameOnNotesAction::run($participant);
+
+            // An account in the bin can come back, with what it was asked to do.
+            if (method_exists($participant, 'isForceDeleting') && ! $participant->isForceDeleting()) {
+                return;
+            }
+
             PruneNotesForDeletedParticipantAction::run($participant);
         });
 

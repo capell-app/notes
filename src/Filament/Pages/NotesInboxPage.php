@@ -6,6 +6,8 @@ namespace Capell\Notes\Filament\Pages;
 
 use BackedEnum;
 use Capell\Admin\Enums\NavigationGroupEnum;
+use Capell\Core\Actions\GetEditPageResourceUrlAction;
+use Capell\Core\Contracts\Pageable;
 use Capell\Notes\Actions\BuildUserInboxNotesAction;
 use Capell\Notes\Actions\CanViewNoteAction;
 use Capell\Notes\Actions\CompleteNoteAssignmentAction;
@@ -263,6 +265,11 @@ final class NotesInboxPage extends Page
         return $note->revisions()->with('editedBy')->limit(50)->get();
     }
 
+    public function authorLabel(Note $note): string
+    {
+        return $note->author instanceof Model ? $this->userLabel($note->author) : $note->authorName() ?? $this->userLabel(null);
+    }
+
     public function userLabel(?Model $user): string
     {
         if (! $user instanceof Model) {
@@ -297,6 +304,12 @@ final class NotesInboxPage extends Page
             'record' => class_basename($subject),
             'id' => $this->modelKeyLabel($subject),
         ]);
+    }
+
+    /** Where the page a note is about is edited. The inbox lists a note only for people who may edit its page. */
+    public function subjectUrl(?Model $subject): ?string
+    {
+        return $subject instanceof Pageable ? GetEditPageResourceUrlAction::run($subject) : null;
     }
 
     public function statusLabel(NoteStatus $status): string

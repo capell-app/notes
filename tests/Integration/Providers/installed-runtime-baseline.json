@@ -5,12 +5,12 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "5e49359daadebcc44e5d57d59611ebfc0a933f57",
+                "commit": "7084704581db65f06640600f185ac8e0da125f17",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "335f74e8cae1459953a8b79438845bfe335f1e717574d75ce40619bf5de512d8",
                     "Providers/ConsoleServiceProvider.php": "ff4052882cf651e65b490285be0dc2af250729e065d4ee10eef221ba50a26aa5",
                     "Providers/MigrationMetadataServiceProvider.php": "e8b682ca046b819ca3002e733fffca5dc0b27f37cd05aab977161ae5d839b50b",
-                    "Providers/NotesServiceProvider.php": "0300b86cff62338427f0d5849b028f924ec6cc62cc0435cb4c12cfdc2cee7830"
+                    "Providers/NotesServiceProvider.php": "1cee601b0a2d011fd0390e3651a27013da2310dd15c2ca979fba223babf8b86a"
                 },
                 "configure": null
             },
@@ -61,8 +61,7 @@
                 "config-defaults": {
                     "capell-notes.php": {
                         "notifications.channels": ["database"],
-                        "reminders.schedule_enabled": true,
-                        "reminders.timezone_schedules_enabled": false
+                        "reminders.schedule_enabled": true
                     }
                 },
                 "config-keys": [
@@ -71,8 +70,7 @@
                     "capell-notes.notifications.channels",
                     "capell-notes.notifications.channels.0",
                     "capell-notes.reminders",
-                    "capell-notes.reminders.schedule_enabled",
-                    "capell-notes.reminders.timezone_schedules_enabled"
+                    "capell-notes.reminders.schedule_enabled"
                 ],
                 "config-values": {
                     "app.providers": [
@@ -85,15 +83,38 @@
                     "eloquent.deleted: Capell\\Core\\Models\\Page": [
                         [
                             "<package>/src/Support/NotesManager.php",
-                            "static Capell\\Notes\\Support\\NotesManager(Illuminate\\Database\\Eloquent\\Model $subject):void source=b3fc3b14c497bdfe6d961f49f4e8e13e",
+                            "static Capell\\Notes\\Support\\NotesManager(Illuminate\\Database\\Eloquent\\Model $subject):void source=f9c4d3d45a8cd07072968d933e66d7ff",
                             []
+                        ]
+                    ],
+                    "eloquent.deleted: Capell\\Core\\Models\\Site": [
+                        [
+                            "<package>/src/Support/NotesManager.php",
+                            "static Capell\\Notes\\Support\\NotesManager(Capell\\Core\\Models\\Site $site):void source=65fb89610004dc4f3d279f0509104673",
+                            {
+                                "notes": {
+                                    "object": "WeakMap"
+                                }
+                            }
                         ]
                     ],
                     "eloquent.deleted: Capell\\Tests\\Fixtures\\Models\\User": [
                         [
                             "<package>/src/Support/NotesManager.php",
-                            "static Capell\\Notes\\Support\\NotesManager(Illuminate\\Database\\Eloquent\\Model $participant):void source=be9ad278c0f9e8564cffde7ad21e20db",
+                            "static Capell\\Notes\\Support\\NotesManager(Illuminate\\Database\\Eloquent\\Model $participant):void source=1c4bc6598d24c46bcb785c843b0c88db",
                             []
+                        ]
+                    ],
+                    "eloquent.deleting: Capell\\Core\\Models\\Site": [
+                        [
+                            "<package>/src/Support/NotesManager.php",
+                            "static Capell\\Notes\\Support\\NotesManager(Capell\\Core\\Models\\Site $site):void source=2282b192406993c4aec6509247984cb8",
+                            {
+                                "modelClass": "Capell\\Core\\Models\\Page",
+                                "notes": {
+                                    "object": "WeakMap"
+                                }
+                            }
                         ]
                     ],
                     "eloquent.deleting: Capell\\Notes\\Models\\Note": [
@@ -115,8 +136,47 @@
                             ],
                             "entry": [
                                 "<package>/src/Support/NotesManager.php",
-                                "static Capell\\Notes\\Support\\NotesManager(Illuminate\\Database\\Eloquent\\Model $subject):void source=b3fc3b14c497bdfe6d961f49f4e8e13e",
+                                "static Capell\\Notes\\Support\\NotesManager(Illuminate\\Database\\Eloquent\\Model $subject):void source=f9c4d3d45a8cd07072968d933e66d7ff",
                                 []
+                            ]
+                        }
+                    ],
+                    "eloquent.deleted: Capell\\Core\\Models\\Site": [
+                        {
+                            "after": null,
+                            "before": [
+                                "<package:core>/src/Models/Concerns/HasDefault.php",
+                                "Capell\\Core\\Models\\Site(Illuminate\\Database\\Eloquent\\Model $model):void",
+                                []
+                            ],
+                            "entry": [
+                                "<package>/src/Support/NotesManager.php",
+                                "static Capell\\Notes\\Support\\NotesManager(Capell\\Core\\Models\\Site $site):void source=65fb89610004dc4f3d279f0509104673",
+                                {
+                                    "notes": {
+                                        "object": "WeakMap"
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    "eloquent.deleting: Capell\\Core\\Models\\Site": [
+                        {
+                            "after": null,
+                            "before": [
+                                "<vendor>/spatie/laravel-medialibrary/src/InteractsWithMedia.php",
+                                "Capell\\Core\\Models\\Site(Spatie\\MediaLibrary\\HasMedia $model):",
+                                []
+                            ],
+                            "entry": [
+                                "<package>/src/Support/NotesManager.php",
+                                "static Capell\\Notes\\Support\\NotesManager(Capell\\Core\\Models\\Site $site):void source=2282b192406993c4aec6509247984cb8",
+                                {
+                                    "modelClass": "Capell\\Core\\Models\\Page",
+                                    "notes": {
+                                        "object": "WeakMap"
+                                    }
+                                }
                             ]
                         }
                     ]
@@ -455,8 +515,7 @@
                 "config-defaults": {
                     "capell-notes.php": {
                         "notifications.channels": ["database"],
-                        "reminders.schedule_enabled": true,
-                        "reminders.timezone_schedules_enabled": false
+                        "reminders.schedule_enabled": true
                     }
                 },
                 "config-keys": [
@@ -465,8 +524,7 @@
                     "capell-notes.notifications.channels",
                     "capell-notes.notifications.channels.0",
                     "capell-notes.reminders",
-                    "capell-notes.reminders.schedule_enabled",
-                    "capell-notes.reminders.timezone_schedules_enabled"
+                    "capell-notes.reminders.schedule_enabled"
                 ],
                 "config-values": {
                     "app.providers": [

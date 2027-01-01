@@ -10,6 +10,7 @@ use Capell\Notes\Actions\UpsertNoteReminderAction;
 use Capell\Notes\Data\CreateNoteData;
 use Capell\Notes\Data\NoteReminderData;
 use Capell\Notes\Enums\NoteReminderRecurrence;
+use Capell\Notes\Enums\NoteStatus;
 use Capell\Notes\Enums\NoteVisibility;
 use Capell\Notes\Models\Note;
 use Capell\Notes\Models\NoteReminder;
@@ -22,37 +23,8 @@ use Illuminate\Validation\ValidationException;
 
 require_once dirname(__DIR__, 2) . '/NotesTestCase.php';
 
-it('blocks timezone-aware reminder writes until the deployment is explicitly activated', function (?bool $enabled): void {
+it('keeps the New York cadence when a scheduler runs late before spring DST', function (): void {
     Gate::before(static fn (): bool => true);
-    config(['capell-notes.reminders.timezone_schedules_enabled' => $enabled]);
-    Notification::fake();
-    $author = User::factory()->create();
-    $recipient = User::factory()->create();
-    $due = CarbonImmutable::parse('2026-03-07 09:00', 'America/New_York');
-
-    expect(fn (): mixed => CreateNoteAction::run(new CreateNoteData(
-        subject: $author,
-        author: $author,
-        body: 'No mixed scheduler versions',
-        assignees: [$recipient],
-        mentions: [$recipient],
-        reminder: new NoteReminderData($due, NoteReminderRecurrence::Daily, 'America/New_York'),
-    )))->toThrow(ValidationException::class)
-        ->and(Note::query()->count())->toBe(0);
-    Notification::assertNothingSent();
-
-    $note = Note::factory()->create();
-    AssignNoteUsersAction::run($note, [$note->author], assignedBy: $note->author);
-    $legacy = NoteReminder::factory()->for($note)->create(['due_at' => $due, 'next_due_at' => $due]);
-    $original = $legacy->refresh()->getRawOriginal();
-    expect(fn () => UpsertNoteReminderAction::run($note, new NoteReminderData($due, timezone: 'America/New_York')))
-        ->toThrow(ValidationException::class)
-        ->and($legacy->refresh()->getRawOriginal())->toBe($original);
-})->with(['missing activation' => null, 'disabled activation' => false]);
-
-it('keeps the New York cadence after activation when a scheduler runs late before spring DST', function (): void {
-    Gate::before(static fn (): bool => true);
-    config(['capell-notes.reminders.timezone_schedules_enabled' => true]);
     Notification::fake();
     $note = Note::factory()->create();
     AssignNoteUsersAction::run($note, [$note->author], assignedBy: $note->author);
@@ -171,6 +143,24 @@ it('preserves legacy instants and the already scheduled application-clock cadenc
     expect(SendDueNoteReminderNotificationsAction::run(CarbonImmutable::parse('2026-01-03 13:00', 'UTC')))->toBe(1)
         ->and($reminder->refresh()->due_at->format('Y-m-d H:i'))->toBe('2026-01-01 09:00')
         ->and($reminder->next_due_at?->utc()->format('Y-m-d H:i'))->toBe('2026-01-04 11:00');
+});
+
+it('reminds nobody of a resolved note, and goes on when it is reopened', function (): void {
+    Gate::before(static fn (User $user, string $ability): ?bool => $ability === 'update' ? true : null);
+    $note = Note::factory()->create();
+    $colleague = User::factory()->create();
+    AssignNoteUsersAction::run($note, [$colleague], assignedBy: $note->author);
+    Notification::fake();
+    $due = CarbonImmutable::parse('2026-01-01 09:00', 'UTC');
+    NoteReminder::factory()->for($note)->create(['due_at' => $due, 'next_due_at' => $due, 'recurrence' => NoteReminderRecurrence::Weekly]);
+
+    $note->forceFill(['status' => NoteStatus::Resolved])->save();
+    expect(SendDueNoteReminderNotificationsAction::run($due->addHour()))->toBe(0);
+    Notification::assertNothingSent();
+
+    $note->forceFill(['status' => NoteStatus::Open])->save();
+    expect(SendDueNoteReminderNotificationsAction::run($due->addHours(2)))->toBe(1);
+    Notification::assertSentTo($colleague, NoteAttentionNotification::class);
 });
 
 it('recovers an unsent reminder when an eligible assignee is restored', function (): void {

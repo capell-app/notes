@@ -70,20 +70,17 @@ final class CreateNoteResourceHeaderActionExtender implements ResourceHeaderActi
                     ReminderDateTimePicker::make('reminder_due_at')
                         ->label(__('capell-notes::note.fields.reminder_due_at'))
                         ->seconds(false)
-                        ->native(false)
-                        ->visible(fn (): bool => $this->remindersAvailable()),
+                        ->native(false),
                     Select::make('reminder_recurrence')
                         ->label(__('capell-notes::note.fields.reminder_recurrence'))
                         ->options($this->recurrenceOptions())
-                        ->default(NoteReminderRecurrence::None->value)
-                        ->visible(fn (): bool => $this->remindersAvailable()),
+                        ->default(NoteReminderRecurrence::None->value),
                     TextInput::make('reminder_timezone')
                         ->label(__('capell-notes::note.fields.reminder_timezone'))
                         ->default((string) config('app.timezone', 'UTC'))
                         ->maxLength(64)
                         ->requiredWith('reminder_due_at')
-                        ->rules(['timezone:all'])
-                        ->visible(fn (): bool => $this->remindersAvailable()),
+                        ->rules(['timezone:all']),
                 ])
                 ->modalSubmitActionLabel(__('capell-notes::note.actions.create'))
                 ->authorize(fn (Model $record): bool => $this->canCreateFor($record))
@@ -112,15 +109,6 @@ final class CreateNoteResourceHeaderActionExtender implements ResourceHeaderActi
         ];
     }
 
-    /**
-     * Reminder fields are offered only while the schedule rollout flag allows new reminders,
-     * so a note never fails to save because of a field the form should not have shown.
-     */
-    private function remindersAvailable(): bool
-    {
-        return config('capell-notes.reminders.timezone_schedules_enabled', false) === true;
-    }
-
     private function canCreateFor(Model $record): bool
     {
         if (! CreateNoteAction::canCreateForSubject($record)) {
@@ -135,7 +123,7 @@ final class CreateNoteResourceHeaderActionExtender implements ResourceHeaderActi
      */
     private function reminderData(array $data): ?NoteReminderData
     {
-        if (! $this->remindersAvailable() || ! isset($data['reminder_due_at']) || $data['reminder_due_at'] === '') {
+        if (! isset($data['reminder_due_at']) || $data['reminder_due_at'] === '') {
             return null;
         }
 

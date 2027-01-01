@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Actions\GetEditPageResourceUrlAction;
+use Capell\Core\Models\Page;
 use Capell\Notes\Actions\AssignNoteUsersAction;
 use Capell\Notes\Actions\BuildUserAttentionCountsAction;
 use Capell\Notes\Actions\MentionNoteUsersAction;
@@ -41,6 +43,23 @@ it('renders inbox notes and marks displayed mentions read after preserving initi
 
     expect($counts->mentions)->toBe(0)
         ->and($mention->read_at)->not->toBeNull();
+});
+
+it('leads from a note to the page it is about', function (): void {
+    Gate::before(static fn (User $actor, string $ability): ?bool => $ability === 'update' ? true : null);
+    $user = User::factory()->create();
+    $page = Page::factory()->create(['name' => 'Opening hours']);
+    $note = Note::factory()->for($page, 'subject')->create(['body' => 'We close at five on Fridays now.']);
+    AssignNoteUsersAction::run($note, [$user], assignedBy: $user);
+    $editUrl = GetEditPageResourceUrlAction::run($page);
+    throw_unless(is_string($editUrl), RuntimeException::class, 'Expected the page to have an edit screen.');
+
+    test()->actingAs($user);
+
+    Livewire::test(NotesInboxPage::class)
+        ->assertSuccessful()
+        ->assertSee('Opening hours')
+        ->assertSee('href="' . e($editUrl) . '"', false);
 });
 
 it('does not render another participant private note in the inbox', function (): void {
